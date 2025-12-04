@@ -1,5 +1,7 @@
 """Functions to support plotting."""
 
+from typing import Optional
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -13,7 +15,7 @@ def add_vol_plot(  # noqa: PLR0913
     mode: str = "lines+markers",
     x_col: str = "strike_price",
     y_col: str = "iv_midprice",
-    strike_range: tuple[float, float] | None = None,
+    strike_range: Optional[tuple[float, float]] = None,
 ) -> None:
     """Add volatility plot to figure."""
     plot_df = vol_df
@@ -34,8 +36,8 @@ def add_vol_plot(  # noqa: PLR0913
 def add_vol_range(
     fig: go.Figure,
     vol_df: pd.DataFrame,
-    range_cols: tuple[str, str] | None = None,
-    strike_range: tuple[float, float] | None = None,
+    range_cols: Optional[tuple[str, str]] = None,
+    strike_range: Optional[tuple[float, float]] = None,
 ) -> None:
     """Add bid-ask vol range to figure."""
     if range_cols is None:

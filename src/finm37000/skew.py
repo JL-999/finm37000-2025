@@ -2,7 +2,7 @@
 
 import logging
 from dataclasses import dataclass
-from typing import Callable, Self, cast
+from typing import Callable, Union, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -76,7 +76,7 @@ def fit_polynomial_skew(k: np.ndarray, sigma: np.ndarray, degree: int) -> np.pol
 
 def fit_weighted_piecewise_polynomial_skew(
     k: np.ndarray, sigma: np.ndarray, atm: float, degree: int, atm_weight: float = 1e6
-) -> Callable[[pd.Series | np.ndarray], np.ndarray]:
+    ) -> Callable[[Union[pd.Series, np.ndarray]], np.ndarray]:
     """Fit a piecewise polynomial skew-like function.
 
     Join pieces at-the-money by using extra weight in the regression.
@@ -93,7 +93,7 @@ def fit_weighted_piecewise_polynomial_skew(
     put_skew = np.poly1d(put_skew_coef)
     call_skew = np.poly1d(call_skew_coef)
 
-    def piecewise_polynomial_skew(x: pd.Series | np.ndarray) -> np.ndarray:
+    def piecewise_polynomial_skew(x: Union[pd.Series, np.ndarray]) -> np.ndarray:
         if isinstance(x, pd.Series):
             x = x.to_numpy()
         return np.piecewise(x, [x < atm, x >= atm], [put_skew, call_skew])  # type: ignore[operator]
@@ -146,7 +146,7 @@ class RawSVIParams:
         return np.array([self.a, self.b, self.rho, self.m, self.sigma])
 
     @classmethod
-    def from_array(cls, x: np.ndarray) -> Self:
+    def from_array(cls, x: np.ndarray) -> "RawSVIParams":
         """Convert numpy array to RawSVIParams."""
         return cls(
             a=float(x[0]),
@@ -156,7 +156,7 @@ class RawSVIParams:
             sigma=float(x[4]),
         )
 
-    def calc(self, k: np.ndarray) -> float | np.ndarray:
+    def calc(self, k: np.ndarray) -> Union[float, np.ndarray]:
         """Evaluate the raw svi curve at the given log-strikes."""
         return calc_raw_svi(k, self.a, self.b, self.rho, self.m, self.sigma)
 

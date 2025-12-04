@@ -1,7 +1,7 @@
 """Simple option pricing implementations."""
 
 from enum import Enum
-from typing import Iterable, cast
+from typing import Iterable, Union, cast
 
 import databento as db
 import numpy as np
@@ -19,13 +19,13 @@ class OptionType(Enum):
 
 
 def calc_black(  # noqa: PLR0913
-    F: float | np.ndarray,  # noqa: N803
-    K: float | np.ndarray,  # noqa: N803
-    T: float | np.ndarray,  # noqa: N803
-    vol: float | np.ndarray,
-    r: float | np.ndarray,
+    F: Union[float, np.ndarray],  # noqa: N803
+    K: Union[float, np.ndarray],  # noqa: N803
+    T: Union[float, np.ndarray],  # noqa: N803
+    vol: Union[float, np.ndarray],
+    r: Union[float, np.ndarray],
     option_type: OptionType,
-) -> float | np.ndarray:
+) -> Union[float, np.ndarray]:
     """Compute Black 76 model for European options on forwards."""
     d1 = (np.log(F / K) + (vol**2 / 2) * T) / (vol * np.sqrt(T))
     d2 = d1 - vol * np.sqrt(T)
